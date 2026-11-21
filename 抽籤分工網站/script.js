@@ -106,9 +106,11 @@ function renderTasks() {
 
 $('taskForm').addEventListener('submit', (event) => {
   event.preventDefault();
-  const name = $('taskName').value.trim();
-  if (!name) return;
-  tasks.push({ name, date: $('taskDate').value });
+  for (const item of $('taskName').value.replaceAll('，', ',').split(',')) {
+    const name = item.trim();
+    if (!name) continue;
+    tasks.push({ name, date: $('taskDate').value });
+  }
   $('taskForm').reset();
   $('taskName').focus();
   renderTasks();
