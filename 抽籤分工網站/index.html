@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>轉轉分工｜小組抽籤</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <span class="eyebrow">GROUP TASK LOTTERY</span>
+      <h1>轉轉分工<span class="spark">✳</span></h1>
+      <p>把要做的事交給輪盤。每個人轉一次，剩下的工作再抽兼任。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card control-card" aria-labelledby="stepTitle">
+        <div class="step-heading">
+          <span class="step-number" id="stepNumber">01</span>
+          <div>
+            <p class="small-label">現在進行</p>
+            <h2 id="stepTitle">建立任務清單</h2>
+          </div>
+        </div>
+
+        <div id="setupPanel">
+          <p class="hint">先把所有大任務加入清單；截止日期可以留空。</p>
+          <form id="taskForm" class="task-form">
+            <label for="taskName">任務名稱</label>
+            <input id="taskName" type="text" maxlength="36" placeholder="例如：資料蒐集" required>
+            <label for="taskDate">完成截止日期 <span class="optional">選填</span></label>
+            <input id="taskDate" type="date">
+            <button class="button outline" type="submit">＋ 加入任務</button>
+          </form>
+          <ul id="taskList" class="task-list" aria-live="polite"></ul>
+          <button id="startButton" class="button primary" type="button" disabled>清單完成，開始抽籤 →</button>
+        </div>
+
+        <div id="drawPanel" hidden>
+          <p class="hint">請下一位組員輸入暱稱。每個人只抽一次。</p>
+          <label for="memberName">這次由誰抽？</label>
+          <input id="memberName" type="text" maxlength="20" placeholder="輸入組員暱稱" autocomplete="off">
+          <button id="spinButton" class="button primary" type="button">開始轉盤 ↗</button>
+          <p id="drawMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="progress-line"><span id="progressText">已抽 0 人</span><span id="remainingText">剩餘 0 項任務</span></div>
+          <button id="finishButton" class="button text-button" type="button" disabled>所有人都抽完了？完成分配 →</button>
+        </div>
+
+        <div id="reviewPanel" hidden>
+          <p class="hint">第一輪結束。以下是每個人抽到的任務。</p>
+          <div id="firstResults"></div>
+          <div id="extraPrompt" class="extra-prompt" hidden>
+            <strong id="extraCount"></strong>
+            <p>切換成組員名字輪盤，一次抽出剩餘任務的兼任人選。</p>
+            <button id="secondButton" class="button primary" type="button">開始第二輪抽籤 →</button>
+          </div>
+          <button id="directFinalButton" class="button primary" type="button" hidden>查看最終分工表 →</button>
+        </div>
+
+        <div id="secondPanel" hidden>
+          <p class="hint">輪盤會依序替每項剩餘任務抽出兼任組員，完成後顯示總表。</p>
+          <p id="secondMessage" class="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="finalPanel" hidden>
+          <p class="hint">本次抽籤已完成，可以一起確認分工與截止日期。</p>
+          <div id="finalResults"></div>
+          <button id="resetButton" class="button outline" type="button">重新開始一場抽籤</button>
+        </div>
+      </section>
+
+      <section class="card wheel-card" aria-label="抽籤輪盤">
+        <div class="wheel-top"><span id="wheelMode">等待任務加入</span><span class="wheel-deco">✦ ✦ ✦</span></div>
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="480" height="480" aria-label="任務抽籤輪盤"></canvas>
+          <div class="wheel-center" aria-hidden="true">✳</div>
+        </div>
+        <p id="wheelCaption" class="wheel-caption">輸入任務後，輪盤就會出現。</p>
+      </section>
+    </div>
+    <footer>一個瀏覽器就能完成的小組分工工具 · 抽籤結果只保留在這次開啟的頁面</footer>
+  </main>
+</body>
+</html>
