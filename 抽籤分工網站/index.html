@@ -67,6 +67,10 @@
         <div id="finalPanel" hidden>
           <p class="hint">本次抽籤已完成，可以一起確認分工與截止日期。</p>
           <div id="finalResults"></div>
+          <!-- 新增：在最終分工表加上「一鍵複製結果」按鈕（小幅加分功能） 
+               class 套用 button 和 primary 樣式 
+               margin-bottom: 10px; 外邊界底部 保留一段 10px 的空白距離 -->
+          <button id="copyButton" class="button primary" type="button" style="margin-bottom: 10px;">📋 一鍵複製分工結果</button>
           <button id="resetButton" class="button outline" type="button">重新開始一場抽籤</button>
         </div>
       </section>

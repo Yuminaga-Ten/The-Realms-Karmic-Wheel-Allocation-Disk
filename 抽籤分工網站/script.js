@@ -269,3 +269,35 @@ $('directFinalButton').addEventListener('click', showFinal);
 $('resetButton').addEventListener('click', () => window.location.reload());
 
 renderTasks();
+
+// === 一鍵複製最終分工結果 ===
+const copyBtn = document.getElementById("copyButton");
+if (copyBtn) {
+  // async：因為等一下「複製到電腦剪貼簿」需要一瞬間的時間等待系統完成，
+  // 加上這個字是告訴程式：「裡面的動作需要等一下下，不要急著往下衝。」
+  copyBtn.addEventListener("click", async () => {
+    const finalResults = document.getElementById("finalResults");
+    // 抓取最終分工表的純文字內容，加上標題整理成好貼到 LINE 的格式
+    const textToCopy = "【六道業力轉輪分配盤 - 最終分工表】\n" + finalResults.innerText.trim();
+    // finalResults.innerText：把分工表裡面的「純文字」全部抓出來（過濾掉網頁標籤）。
+    // .trim()：把文字最前面和最後面多餘的空白或空行修剪掉，讓版面乾淨一點。
+
+    // try { 正常情況 } catch (err) { 出錯時的備案 }
+    try {
+      // await（等待），就是叫程式在這裡暫停半秒鐘，確認瀏覽器真的把字安全存進剪貼簿了，才放行去執行下一行的變字提示。
+      // 請瀏覽器的剪貼簿，把 textToCopy 這段文字存進去（因為網頁不能直接幫你按鍵盤的 Ctrl + C，
+      // 所以瀏覽器特地開了一個 writeText 的後門讓程式把字塞進剪貼簿）
+      await navigator.clipboard.writeText(textToCopy);
+      const originalText = copyBtn.textContent;
+      // 把按鈕上的文字立刻改成這句
+      copyBtn.textContent = "✅ 已複製到剪貼簿！";
+      // 設定一個 2000 毫秒（也就是 2 秒） 的鬧鐘，2 秒一到，就把按鈕上的字恢復成原本記住的 originalText。
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+      }, 2000);
+    } catch (err) {
+      // 萬一因為瀏覽器權限被擋住導致複製失敗，就跳出一個警告視窗提醒組員自己手動複製，才不會讓網頁當掉沒反應。
+      alert("複製失敗，請手動選取文字複製。");
+    }
+  });
+}
