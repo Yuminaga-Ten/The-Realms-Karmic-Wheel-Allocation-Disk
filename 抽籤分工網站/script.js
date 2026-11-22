@@ -23,6 +23,31 @@ function showPanel(name, number, title) {
   $('stepTitle').textContent = title;
 }
 
+// 依可用寬度將長文字自動換行，避免超過 9 個字就被截斷成「…」
+function wrapWheelText(text, maxWidth, maxLines = 3) {
+  if (context.measureText(text).width <= maxWidth) return [text];
+
+  const lines = [];
+  let current = '';
+
+  for (const char of Array.from(text)) {
+    const next = current + char;
+    if (context.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = char;
+      if (lines.length === maxLines - 1) {
+        const rest = text.slice(lines.join('').length);
+        lines.push(rest);
+        return lines;
+      }
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 // 用 canvas 畫出等大的扇形。輪盤上的項目改變時，再重畫一次。
 function drawWheel(items) {
   const size = canvas.width;
@@ -55,16 +80,31 @@ function drawWheel(items) {
     context.lineWidth = 4;
     context.stroke();
 
-    // 讓字沿著半徑排列，避免長文字超出輪盤。
+    // 讓字沿著半徑排列，依字數與項目數量自動縮放字級並換行，完整顯示全名
     context.save();
     context.translate(center, center);
     context.rotate(start + slice / 2);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillStyle = '#26394b';
-    context.font = `bold ${items.length > 9 ? 17 : 21}px sans-serif`;
-    const label = item.length > 9 ? `${item.slice(0, 8)}…` : item;
-    context.fillText(label, radius * .61, 0, radius * .65);
+
+    let fontSize = items.length > 9 ? 17 : 21;
+    if (item.length > 16) fontSize -= 4;
+    else if (item.length > 9) fontSize -= 2;
+    fontSize = Math.max(13, fontSize);
+    context.font = `bold ${fontSize}px sans-serif`;
+
+    const maxTextWidth = radius * 0.65;
+    const maxLines = items.length > 10 ? 1 : items.length > 6 ? 2 : 3;
+    const lines = wrapWheelText(item, maxTextWidth, maxLines);
+    const lineHeight = fontSize * 1.22;
+    const totalHeight = (lines.length - 1) * lineHeight;
+
+    lines.forEach((line, lineIdx) => {
+      const yOffset = -totalHeight / 2 + lineIdx * lineHeight;
+      context.fillText(line, radius * .61, yOffset, maxTextWidth);
+    });
+
     context.restore();
   });
   context.beginPath();
@@ -106,9 +146,11 @@ function renderTasks() {
 
 $('taskForm').addEventListener('submit', (event) => {
   event.preventDefault();
-  const name = $('taskName').value.trim();
-  if (!name) return;
-  tasks.push({ name, date: $('taskDate').value });
+  for (const item of $('taskName').value.replaceAll('，', ',').split(',')) {
+    const name = item.trim();
+    if (!name) continue;
+    tasks.push({ name, date: $('taskDate').value });
+  }
   $('taskForm').reset();
   $('taskName').focus();
   renderTasks();
