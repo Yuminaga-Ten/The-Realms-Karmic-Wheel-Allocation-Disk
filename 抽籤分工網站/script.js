@@ -159,21 +159,36 @@ $('spinButton').addEventListener('click', () => {
   const name = $('memberName').value.trim();
   const message = $('drawMessage');
   message.classList.remove('error');
+
   if (!name) {
     message.textContent = '請先輸入這次抽籤者的暱稱。';
     message.classList.add('error');
+    $('memberName').focus();
     return;
   }
+
   if (members.includes(name)) {
     message.textContent = '這位組員已經抽過第一輪了，請換下一位。';
     message.classList.add('error');
+    $('memberName').select();
+    $('memberName').focus();
     return;
   }
-  if (spinning || remaining.length === 0) return;
+
+  if (remaining.length === 0) {
+    message.textContent = '目前已經沒有剩餘任務可以抽取。';
+    message.classList.add('error');
+    updateProgress();
+    return;
+  }
+
+  if (spinning) return;
+
   message.textContent = '輪盤轉動中…';
   $('spinButton').disabled = true;
   $('finishButton').disabled = true;
   $('memberName').disabled = true;
+
   const index = Math.floor(Math.random() * remaining.length);
   spin(remaining, index, () => {
     const task = remaining.splice(index, 1)[0];
@@ -184,7 +199,12 @@ $('spinButton').addEventListener('click', () => {
     $('memberName').disabled = false;
     refreshWheel(remaining.map(item => item.name));
     updateProgress();
-    if (remaining.length === 0) message.textContent += ' 所有任務都已抽完，請完成分配。';
+
+    if (remaining.length === 0) {
+      message.textContent += ' 所有任務都已抽完，請完成分配。';
+    } else {
+      $('memberName').focus();
+    }
   });
 });
 
@@ -234,13 +254,21 @@ function shuffledMembers() {
 }
 
 $('secondButton').addEventListener('click', () => {
+  if (spinning || remaining.length === 0 || members.length === 0) {
+    showFinal();
+    return;
+  }
+
+  $('secondButton').disabled = true;
   showPanel('second', '04', '抽出兼任人選');
   refreshWheel(members);
   $('wheelMode').textContent = `組員名字輪盤 · ${members.length} 人`;
   $('wheelCaption').textContent = '一次啟動，輪盤會自動完成所有剩餘任務。';
+
   let pool = [];
   function next() {
     if (remaining.length === 0) {
+      $('secondButton').disabled = false;
       showFinal();
       return;
     }
@@ -255,6 +283,7 @@ $('secondButton').addEventListener('click', () => {
       window.setTimeout(next, 650);
     });
   }
+
   next();
 });
 
