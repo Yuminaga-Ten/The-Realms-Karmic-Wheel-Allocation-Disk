@@ -106,9 +106,11 @@ function renderTasks() {
 
 $('taskForm').addEventListener('submit', (event) => {
   event.preventDefault();
-  const name = $('taskName').value.trim();
-  if (!name) return;
-  tasks.push({ name, date: $('taskDate').value });
+  for (const item of $('taskName').value.replaceAll('，', ',').split(',')) {
+    const name = item.trim();
+    if (!name) continue;
+    tasks.push({ name, date: $('taskDate').value });
+  }
   $('taskForm').reset();
   $('taskName').focus();
   renderTasks();
@@ -155,25 +157,32 @@ function refreshWheel(items) {
   canvas.style.transition = '';
 }
 
-$('spinButton').addEventListener('click', () => {
+function handleSpin() {
+  if (spinning || remaining.length === 0 || $('spinButton').disabled) return;
+
   const name = $('memberName').value.trim();
   const message = $('drawMessage');
   message.classList.remove('error');
+
   if (!name) {
     message.textContent = '請先輸入這次抽籤者的暱稱。';
     message.classList.add('error');
+    $('memberName').focus();
     return;
   }
+
   if (members.includes(name)) {
     message.textContent = '這位組員已經抽過第一輪了，請換下一位。';
     message.classList.add('error');
+    $('memberName').select();
     return;
   }
-  if (spinning || remaining.length === 0) return;
+
   message.textContent = '輪盤轉動中…';
   $('spinButton').disabled = true;
   $('finishButton').disabled = true;
   $('memberName').disabled = true;
+
   const index = Math.floor(Math.random() * remaining.length);
   spin(remaining, index, () => {
     const task = remaining.splice(index, 1)[0];
@@ -184,8 +193,20 @@ $('spinButton').addEventListener('click', () => {
     $('memberName').disabled = false;
     refreshWheel(remaining.map(item => item.name));
     updateProgress();
-    if (remaining.length === 0) message.textContent += ' 所有任務都已抽完，請完成分配。';
+    if (remaining.length > 0) {
+      $('memberName').focus();
+    } else {
+      message.textContent += ' 所有任務都已抽完，請完成分配。';
+    }
   });
+}
+
+$('spinButton').addEventListener('click', handleSpin);
+
+$('memberName').addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  handleSpin();
 });
 
 function resultList(records) {
