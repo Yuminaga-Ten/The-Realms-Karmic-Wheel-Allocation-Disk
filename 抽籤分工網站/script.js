@@ -174,6 +174,12 @@ $('spinButton').addEventListener('click', () => {
   $('spinButton').disabled = true;
   $('finishButton').disabled = true;
   $('memberName').disabled = true;
+  // 手機版的輪盤在輸入區下方，第一輪每次轉動前捲到輪盤。
+  // 這段只放在第一輪按鈕裡，第二輪連續抽籤不會反覆捲動。
+  if (window.matchMedia('(max-width: 800px)').matches) {
+    $('memberName').blur(); // 收起手機鍵盤，避免擋住輪盤
+    $('wheelSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   const index = Math.floor(Math.random() * remaining.length);
   spin(remaining, index, () => {
     const task = remaining.splice(index, 1)[0];
